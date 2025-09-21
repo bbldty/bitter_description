@@ -1,0 +1,89 @@
+<?xml version="1.0"?>
+
+<robot name="bitter" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+
+    <xacro:include filename="$(find bitter)/xacro/const.xacro"/>
+    <xacro:include filename="$(find bitter)/xacro/leg.xacro"/>
+
+    <link name="base">
+        <visual>
+            <origin rpy="0 0 0" xyz="0 0 0"/>
+            <geometry>
+                <box size="0.001 0.001 0.001"/>
+            </geometry>
+        </visual>
+    </link>
+
+    <joint name="floating_base" type="fixed">
+        <origin rpy="0 0 0" xyz="0 0 0"/>
+        <parent link="base"/>
+        <child link="trunk"/>
+    </joint>
+
+    <!-- 躯干 -->
+    <link name="trunk">
+        <visual>
+            <origin rpy="0 0 0" xyz="0 0 -0.075"/>
+            <geometry>
+                <mesh filename="package://bitter/meshes/Base.STL" scale="1 1 1"/>
+            </geometry>
+        </visual>
+        <collision>
+            <origin rpy="0 0 0" xyz="0 0 ${trunk_offset}"/>
+            <geometry>
+                <box size="${trunk_length} ${trunk_width} ${trunk_height}"/>
+            </geometry>
+        </collision>
+        <!--7.2日: xyz="8.1667E-05 5.1958E-08 -8.1761E-05",这是原来的,我感觉下面这个新导出的狗坐标原点偏移有点多了
+                    xyz="-0.015179 -0.00051187 0.07496" -->
+        <inertial>
+            <origin
+                
+                xyz="-0.015179 -0.00051187 -8.1761E-05"
+                rpy="0 0 0" />
+            <mass value="${trunk_mass}" />
+            <inertia
+                ixx="0.171426"
+                ixy="0.001099"
+                ixz="0.022801"
+                iyy="0.704476"
+                iyz="-0.000062"
+                izz="0.761919" />
+        </inertial>
+    </link>
+
+    <!--imu-->
+    <joint name="imu_joint" type="fixed">
+        <parent link="base"/>
+        <child link="imu_link"/>
+        <origin rpy="0 0 0" xyz="0 0 0"/>
+    </joint>
+
+    <link name="imu_link">
+        <inertial>
+            <mass value="0.001"/>
+            <origin rpy="0 0 0" xyz="0 0 0"/>
+            <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+        </inertial>
+        <visual>
+            <origin rpy="0 0 0" xyz="0 0 0"/>
+            <geometry>
+                <box size="0.001 0.001 0.001"/>
+            </geometry>
+
+        </visual>
+        <collision>
+            <origin rpy="0 0 0" xyz="0 0 0"/>
+            <geometry>
+                <box size=".001 .001 .001"/>
+            </geometry>
+        </collision>
+    </link>
+
+    <!-- 4 legs 每条腿通过xacro:leg宏来实例化-->
+    <xacro:leg name="FR" mirror="-1" mirror_dae= "False" front_hind="1"  front_hind_dae="True"  />
+    <xacro:leg name="FL" mirror="1"  mirror_dae="True"   front_hind="1"  front_hind_dae="True"  />
+    <xacro:leg name="RR" mirror="-1" mirror_dae="False"  front_hind="-1" front_hind_dae="False" />
+    <xacro:leg name="RL" mirror="1"  mirror_dae="True"   front_hind="-1" front_hind_dae="False" />
+</robot>
