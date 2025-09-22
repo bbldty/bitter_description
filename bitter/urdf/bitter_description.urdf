@@ -1,14 +1,352 @@
 <?xml version="1.0" ?>
 <!-- =================================================================================== -->
-<!-- |       在赵任宇2025年0826的旋转轴改变的基础上， 田丰修改于2025.09.20，修改了小腿及轮的碰撞体改为stl的碰撞（借鉴b2w）      | -->
+<!-- |       在赵任宇2025年0826的旋转轴改变的基础上， 田丰修改于2025.09.20，修改了小腿及轮的碰撞体改为stl的碰撞（借鉴b2w） -->
+<!--          09-22，修改imu的joint parent“trunk” ，z=-0.02     | -->
 <!-- =================================================================================== -->
-<robot name="bitter">
-  <!-- 躯干 -->
+<robot name="bitter_description">
+
+  <!--在 Gazebo 中使用 ros_control 框架来控制机器人关节（如位置、速度、力矩控制等）-->
+  <gazebo>
+    <plugin filename="libgazebo_ros_control.so" name="gazebo_ros_control">
+      <robotNamespace>/bitter_gazebo</robotNamespace>
+      <robotSimType>gazebo_ros_control/DefaultRobotHWSim</robotSimType>
+    </plugin>
+  </gazebo>
+  <!--通过 ROS 话题 /apply_force/trunk 向机器人的 trunk（躯干）施加外力（力和力矩）,暂时没用到-->
+  <gazebo>
+    <plugin filename="libgazebo_ros_force.so" name="gazebo_ros_force">
+      <bodyName>trunk</bodyName>
+      <topicName>/apply_force/trunk</topicName>
+    </plugin>
+  </gazebo>
+  <!--为 imu_link 添加一个 IMU 传感器，并通过 ROS 发布 IMU 数据（角速度、线加速度、姿态等）-->
+  <gazebo reference="imu_link">
+    <gravity>true</gravity>
+    <sensor name="imu_sensor" type="imu">
+      <always_on>true</always_on>
+      <update_rate>1000</update_rate>
+      <visualize>true</visualize>
+      <topic>__default_topic__</topic>
+      <plugin filename="libgazebo_ros_imu_sensor.so" name="imu_plugin">
+        <topicName>trunk_imu</topicName>
+        <bodyName>imu_link</bodyName>
+        <updateRateHZ>1000.0</updateRateHZ>
+        <gaussianNoise>0.0</gaussianNoise>
+        <xyzOffset>0 0 0</xyzOffset>
+        <rpyOffset>0 0 0</rpyOffset>
+        <frameName>imu_link</frameName>
+      </plugin>
+      <pose>0 0 0 0 0 0</pose>
+    </sensor>
+  </gazebo>
+  <gazebo reference="base">
+    <material>Gazebo/Green</material>
+    <turnGravityOff>false</turnGravityOff>
+  </gazebo>
+  <gazebo reference="trunk">
+    <mu1>0.2</mu1>
+    <mu2>0.2</mu2>
+    <kp value="1000000.0"/>
+    <kd value="1.0"/>
+  </gazebo>
+  <gazebo reference="imu_link">
+    <mu1>0.2</mu1>
+    <mu2>0.2</mu2>
+    <material>Gazebo/Red</material>
+  </gazebo>
+  <!-- FL leg -->
+  <gazebo reference="FL_hip">
+    <mu1>0.2</mu1>
+    <mu2>0.2</mu2>
+    <material>Gazebo/DarkGrey</material>
+  </gazebo>
+  <gazebo reference="FL_thigh">
+    <mu1>0.2</mu1>
+    <mu2>0.2</mu2>
+    <self_collide>1</self_collide>
+    <material>Gazebo/DarkGrey</material>
+    <kp value="1000000.0"/>
+    <kd value="1.0"/>
+  </gazebo>
+  <gazebo reference="FL_calf">
+    <mu1>0.2</mu1>
+    <mu2>0.2</mu2>
+    <self_collide>1</self_collide>
+  </gazebo>
+  <gazebo reference="FL_foot">
+    <mu1>0.6</mu1>
+    <mu2>0.6</mu2>
+    <self_collide>1</self_collide>
+    <material>Gazebo/DarkGrey</material>
+    <kp value="1000000.0"/>
+    <kd value="1.0"/>
+  </gazebo>
+  <!-- FR leg -->
+  <gazebo reference="FR_hip">
+    <mu1>0.2</mu1>
+    <mu2>0.2</mu2>
+    <material>Gazebo/DarkGrey</material>
+  </gazebo>
+  <gazebo reference="FR_thigh">
+    <mu1>0.2</mu1>
+    <mu2>0.2</mu2>
+    <self_collide>1</self_collide>
+    <material>Gazebo/DarkGrey</material>
+    <kp value="1000000.0"/>
+    <kd value="1.0"/>
+  </gazebo>
+  <gazebo reference="FR_calf">
+    <mu1>0.2</mu1>
+    <mu2>0.2</mu2>
+    <self_collide>1</self_collide>
+  </gazebo>
+  <gazebo reference="FR_foot">
+    <mu1>0.6</mu1>
+    <mu2>0.6</mu2>
+    <self_collide>1</self_collide>
+    <material>Gazebo/DarkGrey</material>
+    <kp value="1000000.0"/>
+    <kd value="1.0"/>
+  </gazebo>
+  <!-- RL leg -->
+  <gazebo reference="RL_hip">
+    <mu1>0.2</mu1>
+    <mu2>0.2</mu2>
+    <material>Gazebo/DarkGrey</material>
+  </gazebo>
+  <gazebo reference="RL_thigh">
+    <mu1>0.2</mu1>
+    <mu2>0.2</mu2>
+    <self_collide>1</self_collide>
+    <material>Gazebo/DarkGrey</material>
+    <kp value="1000000.0"/>
+    <kd value="1.0"/>
+  </gazebo>
+  <gazebo reference="RL_calf">
+    <mu1>0.2</mu1>
+    <mu2>0.2</mu2>
+    <self_collide>1</self_collide>
+  </gazebo>
+  <gazebo reference="RL_foot">
+    <mu1>0.6</mu1>
+    <mu2>0.6</mu2>
+    <self_collide>1</self_collide>
+    <material>Gazebo/DarkGrey</material>
+    <kp value="1000000.0"/>
+    <kd value="1.0"/>
+  </gazebo>
+  <!-- RR leg -->
+  <gazebo reference="RR_hip">
+    <mu1>0.2</mu1>
+    <mu2>0.2</mu2>
+    <material>Gazebo/DarkGrey</material>
+  </gazebo>
+  <gazebo reference="RR_thigh">
+    <mu1>0.2</mu1>
+    <mu2>0.2</mu2>
+    <self_collide>1</self_collide>
+    <material>Gazebo/DarkGrey</material>
+    <kp value="1000000.0"/>
+    <kd value="1.0"/>
+  </gazebo>
+  <gazebo reference="RR_calf">
+    <mu1>0.2</mu1>
+    <mu2>0.2</mu2>
+    <self_collide>1</self_collide>
+  </gazebo>
+  <gazebo reference="RR_foot">
+    <mu1>0.6</mu1>
+    <mu2>0.6</mu2>
+    <self_collide>1</self_collide>
+    <material>Gazebo/DarkGrey</material>
+    <kp value="1000000.0"/>
+    <kd value="1.0"/>
+  </gazebo>
+
+  <!--电机传动-->
+  <transmission name="FR_hip_tran">
+    <type>transmission_interface/SimpleTransmission</type>
+    <joint name="FR_hip_joint">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+    </joint>
+    <actuator name="FR_hip_motor">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+      <mechanicalReduction>1</mechanicalReduction>
+    </actuator>
+  </transmission>
+  <transmission name="FR_thigh_tran">
+    <type>transmission_interface/SimpleTransmission</type>
+    <joint name="FR_thigh_joint">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+    </joint>
+    <actuator name="FR_thigh_motor">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+      <mechanicalReduction>1</mechanicalReduction>
+    </actuator>
+  </transmission>
+  <transmission name="FR_calf_tran">
+    <type>transmission_interface/SimpleTransmission</type>
+    <joint name="FR_calf_joint">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+    </joint>
+    <actuator name="FR_calf_motor">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+      <mechanicalReduction>1</mechanicalReduction>
+    </actuator>
+  </transmission>
+  <transmission name="FR_foot_tran">
+    <type>transmission_interface/SimpleTransmission</type>
+    <joint name="FR_foot_joint">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+    </joint>
+    <actuator name="FR_foot_motor">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+      <mechanicalReduction>1</mechanicalReduction>
+    </actuator>
+  </transmission>
+
+  <transmission name="FL_hip_tran">
+    <type>transmission_interface/SimpleTransmission</type>
+    <joint name="FL_hip_joint">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+    </joint>
+    <actuator name="FL_hip_motor">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+      <mechanicalReduction>1</mechanicalReduction>
+    </actuator>
+  </transmission>
+  <transmission name="FL_thigh_tran">
+    <type>transmission_interface/SimpleTransmission</type>
+    <joint name="FL_thigh_joint">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+    </joint>
+    <actuator name="FL_thigh_motor">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+      <mechanicalReduction>1</mechanicalReduction>
+    </actuator>
+  </transmission>
+  <transmission name="FL_calf_tran">
+    <type>transmission_interface/SimpleTransmission</type>
+    <joint name="FL_calf_joint">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+    </joint>
+    <actuator name="FL_calf_motor">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+      <mechanicalReduction>1</mechanicalReduction>
+    </actuator>
+  </transmission>
+  <transmission name="FL_foot_tran">
+    <type>transmission_interface/SimpleTransmission</type>
+    <joint name="FL_foot_joint">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+    </joint>
+    <actuator name="FL_foot_motor">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+      <mechanicalReduction>1</mechanicalReduction>
+    </actuator>
+  </transmission>
+
+  <transmission name="RR_hip_tran">
+    <type>transmission_interface/SimpleTransmission</type>
+    <joint name="RR_hip_joint">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+    </joint>
+    <actuator name="RR_hip_motor">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+      <mechanicalReduction>1</mechanicalReduction>
+    </actuator>
+  </transmission>
+  <transmission name="RR_thigh_tran">
+    <type>transmission_interface/SimpleTransmission</type>
+    <joint name="RR_thigh_joint">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+    </joint>
+    <actuator name="RR_thigh_motor">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+      <mechanicalReduction>1</mechanicalReduction>
+    </actuator>
+  </transmission>
+  <transmission name="RR_calf_tran">
+    <type>transmission_interface/SimpleTransmission</type>
+    <joint name="RR_calf_joint">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+    </joint>
+    <actuator name="RR_calf_motor">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+      <mechanicalReduction>1</mechanicalReduction>
+    </actuator>
+  </transmission>
+  <transmission name="RR_foot_tran">
+    <type>transmission_interface/SimpleTransmission</type>
+    <joint name="RR_foot_joint">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+    </joint>
+    <actuator name="RR_foot_motor">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+      <mechanicalReduction>1</mechanicalReduction>
+    </actuator>
+  </transmission>
+  
+  <transmission name="RL_hip_tran">
+    <type>transmission_interface/SimpleTransmission</type>
+    <joint name="RL_hip_joint">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+    </joint>
+    <actuator name="RL_hip_motor">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+      <mechanicalReduction>1</mechanicalReduction>
+    </actuator>
+  </transmission>
+  <transmission name="RL_thigh_tran">
+    <type>transmission_interface/SimpleTransmission</type>
+    <joint name="RL_thigh_joint">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+    </joint>
+    <actuator name="RL_thigh_motor">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+      <mechanicalReduction>1</mechanicalReduction>
+    </actuator>
+  </transmission>
+  <transmission name="RL_calf_tran">
+    <type>transmission_interface/SimpleTransmission</type>
+    <joint name="RL_calf_joint">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+    </joint>
+    <actuator name="RL_calf_motor">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+      <mechanicalReduction>1</mechanicalReduction>
+    </actuator>
+  </transmission>
+  <transmission name="RL_foot_tran">
+    <type>transmission_interface/SimpleTransmission</type>
+    <joint name="RL_foot_joint">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+    </joint>
+    <actuator name="RL_foot_motor">
+      <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+      <mechanicalReduction>1</mechanicalReduction>
+    </actuator>
+  </transmission>
+  
   <link name="base">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0"/>
+      <geometry>
+        <box size="0.001 0.001 0.001"/>
+      </geometry>
+    </visual>
+  </link>
+  <joint name="floating_base" type="fixed">
+    <origin rpy="0 0 0" xyz="0 0 0"/>
+    <parent link="base"/>
+    <child link="trunk"/>
+  </joint>
+  <!-- 躯干 -->
+  <link name="trunk">
     <visual>
       <origin rpy="0 0 0" xyz="0 0 -0.075"/>
       <geometry>
-        <mesh filename="package://bitter/meshes/Base.STL" scale="1 1 1"/>
+        <mesh filename="package://bitter_description/meshes/Base.STL" scale="1 1 1"/>
       </geometry>
     </visual>
     <collision>
@@ -25,11 +363,12 @@
       <inertia ixx="0.171426" ixy="0.001099" ixz="0.022801" iyy="0.704476" iyz="-0.000062" izz="0.761919"/>
     </inertial>
   </link>
+  
   <!--imu-->
   <joint name="imu_joint" type="fixed">
-    <parent link="base"/>
+    <parent link="trunk"/>
     <child link="imu_link"/>
-    <origin rpy="0 0 0" xyz="0 0 0"/>
+    <origin rpy="0 0 0" xyz="0 0 -0.02"/>
   </joint>
   <link name="imu_link">
     <inertial>
@@ -70,7 +409,7 @@
     <visual>
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry>
-        <mesh filename="package://bitter/meshes/FR_hip_link.STL" scale="1 1 1"/>
+        <mesh filename="package://bitter_description/meshes/FR_hip_link.STL" scale="1 1 1"/>
       </geometry>
     </visual>
     <collision>
@@ -108,7 +447,7 @@
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry>
         <!--右边-->
-        <mesh filename="package://bitter/meshes/FR_thigh_link.STL" scale="1 1 1"/>
+        <mesh filename="package://bitter_description/meshes/FR_thigh_link.STL" scale="1 1 1"/>
       </geometry>
     </visual>
     <collision>
@@ -139,7 +478,7 @@
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry>
         <!--右边-->
-        <mesh filename="package://bitter/meshes/FR_calf_link.STL" scale="1 1 1"/>
+        <mesh filename="package://bitter_description/meshes/FR_calf_link.STL" scale="1 1 1"/>
       </geometry>
     </visual>
     <collision>
@@ -149,7 +488,7 @@
       </geometry> -->
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry>
-        <mesh filename="package://bitter/meshes/FR_calf_link.STL" scale="1 1 1"/>
+        <mesh filename="package://bitter_description/meshes/FR_calf_link.STL" scale="1 1 1"/>
       </geometry>
     </collision>
     <inertial>
@@ -173,7 +512,7 @@
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry>
         <!--右边-->
-        <mesh filename="package://bitter/meshes/FR_wheel_link.STL" scale="1 1 1"/>
+        <mesh filename="package://bitter_description/meshes/FR_wheel_link.STL" scale="1 1 1"/>
       </geometry>
     </visual>
     <collision>
@@ -181,7 +520,7 @@
       <geometry>
         <cylinder length="0.05" radius="0.115"/> -->
       <geometry>
-        <mesh filename="package://bitter/meshes/FR_wheel_link.STL" scale="1 1 1"/>
+        <mesh filename="package://bitter_description/meshes/FR_wheel_link.STL" scale="1 1 1"/>
       </geometry>
     </collision>
     <inertial>
@@ -210,7 +549,7 @@
     <visual>
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry>
-        <mesh filename="package://bitter/meshes/FL_hip_link.STL" scale="1 1 1"/>
+        <mesh filename="package://bitter_description/meshes/FL_hip_link.STL" scale="1 1 1"/>
       </geometry>
     </visual>
     <collision>
@@ -248,7 +587,7 @@
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry>
         <!--左边-->
-        <mesh filename="package://bitter/meshes/FL_thigh_link.STL" scale="1 1 1"/>
+        <mesh filename="package://bitter_description/meshes/FL_thigh_link.STL" scale="1 1 1"/>
       </geometry>
     </visual>
     <collision>
@@ -279,7 +618,7 @@
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry>
         <!--左前-->
-        <mesh filename="package://bitter/meshes/FL_calf_link.STL" scale="1 1 1"/>
+        <mesh filename="package://bitter_description/meshes/FL_calf_link.STL" scale="1 1 1"/>
       </geometry>
     </visual>
     <collision>
@@ -289,7 +628,7 @@
       </geometry> -->
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry>
-        <mesh filename="package://bitter/meshes/FL_calf_link.STL" scale="1 1 1"/>
+        <mesh filename="package://bitter_description/meshes/FL_calf_link.STL" scale="1 1 1"/>
       </geometry>
     </collision>
     <inertial>
@@ -313,7 +652,7 @@
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry>
         <!--左边-->
-        <mesh filename="package://bitter/meshes/FL_wheel_link.STL" scale="1 1 1"/>
+        <mesh filename="package://bitter_description/meshes/FL_wheel_link.STL" scale="1 1 1"/>
       </geometry>
     </visual>
     <collision>
@@ -323,7 +662,7 @@
       </geometry> -->
       <origin rpy="0 0 0" xyz="0 0.0 0"/>
       <geometry>
-        <mesh filename="package://bitter/meshes/FL_wheel_link.STL" scale="1 1 1"/>
+        <mesh filename="package://bitter_description/meshes/FL_wheel_link.STL" scale="1 1 1"/>
       </geometry>
     </collision>
     <inertial>
@@ -352,7 +691,7 @@
     <visual>
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry>
-        <mesh filename="package://bitter/meshes/RR_hip_link.STL" scale="1 1 1"/>
+        <mesh filename="package://bitter_description/meshes/RR_hip_link.STL" scale="1 1 1"/>
       </geometry>
     </visual>
     <collision>
@@ -390,7 +729,7 @@
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry>
         <!--右边-->
-        <mesh filename="package://bitter/meshes/FR_thigh_link.STL" scale="1 1 1"/>
+        <mesh filename="package://bitter_description/meshes/FR_thigh_link.STL" scale="1 1 1"/>
       </geometry>
     </visual>
     <collision>
@@ -420,7 +759,7 @@
     <visual>
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry>
-        <mesh filename="package://bitter/meshes/RR_calf_link.STL" scale="1 1 1"/>
+        <mesh filename="package://bitter_description/meshes/RR_calf_link.STL" scale="1 1 1"/>
       </geometry>
     </visual>
     <collision>
@@ -430,7 +769,7 @@
       </geometry> -->
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry>
-        <mesh filename="package://bitter/meshes/RR_calf_link.STL" scale="1 1 1"/>
+        <mesh filename="package://bitter_description/meshes/RR_calf_link.STL" scale="1 1 1"/>
       </geometry>
     </collision>
     <inertial>
@@ -454,7 +793,7 @@
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry>
         <!--右边-->
-        <mesh filename="package://bitter/meshes/FR_wheel_link.STL" scale="1 1 1"/>
+        <mesh filename="package://bitter_description/meshes/FR_wheel_link.STL" scale="1 1 1"/>
       </geometry>
     </visual>
     <collision>
@@ -464,7 +803,7 @@
       </geometry> -->
       <origin rpy="0 0 0" xyz="0 0.0 0"/>
       <geometry>
-        <mesh filename="package://bitter/meshes/FR_wheel_link.STL" scale="1 1 1"/>
+        <mesh filename="package://bitter_description/meshes/FR_wheel_link.STL" scale="1 1 1"/>
       </geometry>
     </collision>
     <inertial>
@@ -493,7 +832,7 @@
     <visual>
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry>
-        <mesh filename="package://bitter/meshes/RL_hip_link.STL" scale="1 1 1"/>
+        <mesh filename="package://bitter_description/meshes/RL_hip_link.STL" scale="1 1 1"/>
       </geometry>
     </visual>
     <collision>
@@ -531,7 +870,7 @@
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry>
         <!--左边-->
-        <mesh filename="package://bitter/meshes/FL_thigh_link.STL" scale="1 1 1"/>
+        <mesh filename="package://bitter_description/meshes/FL_thigh_link.STL" scale="1 1 1"/>
       </geometry>
     </visual>
     <collision>
@@ -562,7 +901,7 @@
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry>
         <!--左后-->
-        <mesh filename="package://bitter/meshes/RL_calf_link.STL" scale="1 1 1"/>
+        <mesh filename="package://bitter_description/meshes/RL_calf_link.STL" scale="1 1 1"/>
       </geometry>
     </visual>
     <collision>
@@ -572,7 +911,7 @@
       </geometry> -->
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry>
-        <mesh filename="package://bitter/meshes/RL_calf_link.STL" scale="1 1 1"/>
+        <mesh filename="package://bitter_description/meshes/RL_calf_link.STL" scale="1 1 1"/>
       </geometry>
     </collision>
     <inertial>
@@ -596,7 +935,7 @@
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry>
         <!--左边-->
-        <mesh filename="package://bitter/meshes/FL_wheel_link.STL" scale="1 1 1"/>
+        <mesh filename="package://bitter_description/meshes/FL_wheel_link.STL" scale="1 1 1"/>
       </geometry>
     </visual>
     <collision>
@@ -606,7 +945,7 @@
       </geometry> -->
       <origin rpy="0 0 0" xyz="0 0.0 0"/>
       <geometry>
-        <mesh filename="package://bitter/meshes/FL_wheel_link.STL" scale="1 1 1"/>
+        <mesh filename="package://bitter_description/meshes/FL_wheel_link.STL" scale="1 1 1"/>
       </geometry>
     </collision>
     <inertial>
